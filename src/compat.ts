@@ -49,10 +49,9 @@ export type Overlay = Partial<Pick<InstallOptions, 'spawn' | 'fetchText' | 'rm' 
 
 export function overlayFor(detection: OverlayDetection): Overlay {
   const overlay: Overlay = {};
-  if (detection.major === 0) {
-    // 0.x npm cannot install modern packages: delegate the spawn to a newer
-    // local node, which runs the worker (the proven 1.6.5 mechanism).
-    overlay.spawn = bind('>0.12', path.join(cjsDir, 'workers', 'spawn.js'), { callbacks: true });
+  if (detection.major <= 6) {
+    // npm before 5 (bundled through Node 6) cannot install modern packages, e.g. @types/estree, whose tarball root is not package/.
+    overlay.spawn = bind('>6', path.join(cjsDir, 'workers', 'spawn.js'), { callbacks: true });
   }
   if (!detection.hasFetch) {
     overlay.fetchText = (u, callback) => getContent(u, 'utf8', (err, res) => (err ? callback(err) : callback(null, res?.content)));
@@ -75,7 +74,7 @@ export function overlayFor(detection: OverlayDetection): Overlay {
   }
   // The sync child is a fresh process on this same node: it needs every shim
   // this node lacks, resolved from this module in its own process.
-  if (detection.major === 0 || !detection.hasFetch || !detection.hasRm || !detection.hasMkdir || !detection.hasHomedir) {
+  if (detection.major <= 6 || !detection.hasFetch || !detection.hasRm || !detection.hasMkdir || !detection.hasHomedir) {
     overlay.workerModule = path.join(cjsDir, 'compat.js');
   }
   return overlay;

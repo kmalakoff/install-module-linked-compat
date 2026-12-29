@@ -2,6 +2,12 @@
 
 All notable changes to install-module-linked-compat are documented here.
 
+## [1.0.4] - 2026-12-29
+
+### Fixed
+
+- On Node 4 and 6, installing packages such as @types/estree now works; their npm could not unpack them, so installs now run on a newer Node.
+
 ## [1.0.3] - 2026-12-29
 
 ### Fixed

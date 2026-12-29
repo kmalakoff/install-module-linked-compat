@@ -1,12 +1,11 @@
 import assert from 'assert';
 import { execFile } from 'child_process';
 import fs from 'fs';
-import { safeRmSync } from 'fs-remove-compat';
 import installModule from 'install-module-linked-compat';
-import mkdirp from 'mkdirp-classic';
 import os from 'os';
 import path from 'path';
 import url from 'url';
+import { mkdirRecursive, rmRecursive, tmpdir } from '../lib/compat.ts';
 
 // `node -e` defines require and __filename as globals, which a dual build must not mistake for its own CJS module scope
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
@@ -16,25 +15,18 @@ const major = +nodeVersion[0];
 const minor = +nodeVersion[1];
 const canImportESM = major > 13 || (major === 13 && minor >= 2) || (major === 12 && minor >= 17);
 
-// os.tmpdir and fs.mkdtempSync are missing on the oldest engines, so scratch folders live under the repository's .tmp
-let counter = 0;
-function scratch(prefix: string): string {
-  const dir = path.join(root, '.tmp', `${prefix}-${process.pid}-${counter++}`);
-  mkdirp.sync(dir);
-  return dir;
-}
-
 function freshEnv(): { env: NodeJS.ProcessEnv; base: string } {
-  const base = scratch('node-eval');
-  mkdirp.sync(path.join(base, 'node_modules'));
+  const base = path.join(tmpdir(), 'node-eval');
+  mkdirRecursive(path.join(base, 'node_modules'));
   return { env: { ...process.env, PB_NODE_MODULES: path.join(base, 'node_modules'), PB_CACHE: path.join(base, 'cache') }, base };
 }
 
 function expectedValue(callback: (err: Error | null, value?: string) => void) {
-  const base = scratch('node-eval-expected');
+  const base = path.join(tmpdir(), 'node-eval-expected');
+  mkdirRecursive(base);
   installModule('resolve-once@1.0.0', path.join(base, 'node_modules'), { cachePath: path.join(base, 'cache') }, (err) => {
     const version = err ? undefined : JSON.parse(fs.readFileSync(path.join(base, 'node_modules', 'resolve-once', 'package.json'), 'utf8')).version;
-    safeRmSync(base);
+    rmRecursive(base);
     callback(err || null, version);
   });
 }
@@ -51,7 +43,7 @@ function evalScript(script: string, cwd: string, callback: (err?: Error) => void
       } catch (e) {
         callback(e as Error);
       } finally {
-        safeRmSync(base);
+        rmRecursive(base);
         if (cleanup) cleanup();
       }
     });

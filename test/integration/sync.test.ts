@@ -17,7 +17,7 @@ const NODE_MODULES = path.join(TMP_DIR, 'node_modules');
 describe('install-module-linked-compat (sync)', () => {
   describe('setup tests', () => {
     beforeEach((cb) => {
-      const queue = new Queue();
+      const queue = new Queue(1);
       queue.defer((cb) => safeRm(TMP_DIR, (err) => cb(err)));
       queue.defer((cb) => (mkdirp as unknown as (path: string, cb: (err?: Error | null) => void) => void)(NODE_MODULES, cb));
       queue.await(cb);

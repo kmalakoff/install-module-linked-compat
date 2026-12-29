@@ -56,8 +56,11 @@ describe('overlayFor', () => {
     assert.equal(overlayFor({ ...OLD, hasExecFileSync: true }).syncExec, undefined);
   });
 
-  it('injects spawn only on Node 0.x', () => {
+  it('injects spawn on Node <= 6', () => {
     assert.equal(typeof overlayFor(OLD).spawn, 'function');
+    assert.equal(typeof overlayFor({ ...MODERN, major: 4 }).spawn, 'function');
+    assert.equal(typeof overlayFor({ ...MODERN, major: 6 }).spawn, 'function');
+    assert.equal(overlayFor({ ...MODERN, major: 7 }).spawn, undefined);
     assert.equal(overlayFor(MODERN).spawn, undefined);
   });
 

@@ -31,7 +31,7 @@ describe('install-module-linked-compat (promise)', () => {
 
   describe('setup tests', () => {
     beforeEach((cb) => {
-      const queue = new Queue();
+      const queue = new Queue(1);
       queue.defer((cb) => safeRm(TMP_DIR, (err) => cb(err)));
       queue.defer((cb) => (mkdirp as unknown as (path: string, cb: (err?: Error | null) => void) => void)(NODE_MODULES, cb));
       queue.await(cb);
@@ -97,6 +97,14 @@ describe('install-module-linked-compat (promise)', () => {
       const packageJSON = JSON.parse(fs.readFileSync(path.join(NODE_MODULES, '@sinonjs', 'commons', 'package.json'), 'utf8'));
       assert.equal(packageJSON.name, '@sinonjs/commons');
       assert.equal(packageJSON.version, '1.8.0');
+    });
+
+    it('install @types/estree with non-package tarball root', async () => {
+      await installModule('@types/estree', NODE_MODULES, { cachePath: CACHE_DIR });
+      assert.ok(fs.existsSync(path.join(NODE_MODULES, '@types', 'estree')));
+      const packageJSON = JSON.parse(fs.readFileSync(path.join(NODE_MODULES, '@types', 'estree', 'package.json'), 'utf8'));
+      assert.equal(packageJSON.name, '@types/estree');
+      assert.ok(packageJSON.version.length);
     });
 
     it('link multiple (serial)', async () => {
