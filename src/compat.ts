@@ -11,11 +11,14 @@ import path from 'path';
 import url from 'url';
 
 // Tier 2 deferral: these load only on the sync and pre-Node 4 paths.
-const _require = typeof require === 'undefined' ? Module.createRequire(import.meta.url) : require;
+// `node -e`, `node -p` and stdin scripts define require and __filename as globals, so a typeof check alone
+// sends the ESM build down the CJS branch there; only the CJS build has module-scoped bindings that differ from the globals.
+const _require = typeof require !== 'undefined' && require !== global.require ? require : Module.createRequire(import.meta.url);
 
 // Workers MUST always load from dist/cjs/ for old Node compatibility (works from both cjs and esm).
-const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
-const cjsDir = typeof require === 'undefined' ? path.join(__dirname, '..', 'cjs') : __dirname;
+const __dirname = path.dirname(typeof __filename !== 'undefined' && __filename !== global.__filename ? __filename : url.fileURLToPath(import.meta.url));
+const isCJS = typeof require !== 'undefined' && require !== global.require;
+const cjsDir = isCJS ? __dirname : path.join(__dirname, '..', 'cjs');
 
 export interface OverlayDetection {
   major: number;
