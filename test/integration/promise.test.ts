@@ -62,7 +62,7 @@ describe('install-module-linked-compat (promise)', () => {
       await installModule('@sinonjs/commons@~4.0.0-alpha.0', NODE_MODULES, { cachePath: CACHE_DIR });
       const version = JSON.parse(fs.readFileSync(path.join(NODE_MODULES, '@sinonjs', 'commons', 'package.json'), 'utf8')).version;
       assert.ok(/^4\.0\.0-alpha\.\d+$/.test(version));
-      assert.deepEqual(cacheEntries(path.join(CACHE_DIR, '@sinonjs')), [`commons@${version}`]);
+      assert.deepEqual(cacheEntries(CACHE_DIR, '@sinonjs'), [`commons@${version}`]);
     });
 
     it('install unmatched range fails naming it', async () => {
@@ -120,10 +120,9 @@ describe('install-module-linked-compat (promise)', () => {
     it('link multiple (parallel) - cleans up temp directories', async () => {
       await Promise.all([...Array(STRESS_COUNT)].map((_) => installModule('resolve-once', NODE_MODULES, { cachePath: CACHE_DIR })));
 
-      // Check that no temp directories remain (they have a numeric suffix like module@version-123456)
-      const cacheEntries = fs.readdirSync(CACHE_DIR);
-      const tempDirs = cacheEntries.filter((entry) => /-\d+$/.test(entry));
-      assert.deepEqual(tempDirs, [], `Temp directories should be cleaned up, but found: ${tempDirs.join(', ')}`);
+      // A finished install leaves no staging or work folder behind: those are the dot-prefixed names in the entries folder
+      const leftovers = fs.readdirSync(path.join(CACHE_DIR, 'v2')).filter((name) => name[0] === '.');
+      assert.deepEqual(leftovers, [], `Staging folders should be cleaned up, but found: ${leftovers.join(', ')}`);
     });
   });
 });

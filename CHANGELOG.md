@@ -2,6 +2,12 @@
 
 All notable changes to install-module-linked-compat are documented here.
 
+## [1.0.2] - 2026-12-28
+
+### Changed
+
+- Requires install-module-linked 2.1.2 or later, which keeps its cache in a versioned folder and recovers from interrupted installs.
+
 ## [1.0.0] - 2026-10-11
 
 Same API and behaviour as 0.2.4.
