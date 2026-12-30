@@ -7,7 +7,7 @@ import mkdirp from 'mkdirp-classic';
 import path from 'path';
 import Queue from 'queue-cb';
 import url from 'url';
-import cacheEntries from '../lib/cacheEntries.ts';
+import cacheEntries from '../lib/cache-entries.ts';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const TMP_DIR = path.join(__dirname, '..', '..', '.tmp', 'callback');

@@ -2,6 +2,12 @@
 
 All notable changes to install-module-linked-compat are documented here.
 
+## [1.0.5] - 2026-12-29
+
+### Changed
+
+- Documentation: on Node 6 and earlier (including 0.x), installs need a newer Node (7 or later) on `PATH`. This has been required since 1.0.4.
+
 ## [1.0.4] - 2026-12-29
 
 ### Fixed

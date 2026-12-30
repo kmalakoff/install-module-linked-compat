@@ -8,6 +8,8 @@ This is the broad-Node version of install-module-linked (engines >= 0.8): it re-
 npm install install-module-linked-compat
 ```
 
+On Node 6 and earlier (including 0.x), installing also needs a newer Node (7 or later) on `PATH`: the npm bundled with those versions cannot install many current packages, so the install runs on the newer one.
+
 For older CommonJS applications:
 
 ```js
