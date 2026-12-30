@@ -2,7 +2,11 @@
 
 All notable changes to install-module-linked-compat are documented here.
 
-## [1.1.0] - 2026-12-30
+## [1.0.7] - 2026-12-30
+
+No consumer-visible changes: options reach the synchronous install path without being listed one by one.
+
+## [1.0.6] - 2026-12-30
 
 ### Added
 
