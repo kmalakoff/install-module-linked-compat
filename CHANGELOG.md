@@ -2,6 +2,12 @@
 
 All notable changes to install-module-linked-compat are documented here.
 
+## [1.1.0] - 2026-12-30
+
+### Added
+
+- The `exact` option and the `resolveSpecifier` export are available through this package. Requires install-module-linked 2.2.0.
+
 ## [1.0.5] - 2026-12-29
 
 ### Changed

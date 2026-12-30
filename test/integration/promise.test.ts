@@ -2,7 +2,7 @@
 import assert from 'assert';
 import fs from 'fs';
 import { safeRm } from 'fs-remove-compat';
-import installModule from 'install-module-linked-compat';
+import installModule, { resolveSpecifier } from 'install-module-linked-compat';
 import mkdirp from 'mkdirp-classic';
 import path from 'path';
 import Pinkie from 'pinkie-promise';
@@ -63,6 +63,16 @@ describe('install-module-linked-compat (promise)', () => {
       const version = JSON.parse(fs.readFileSync(path.join(NODE_MODULES, '@sinonjs', 'commons', 'package.json'), 'utf8')).version;
       assert.ok(/^4\.0\.0-alpha\.\d+$/.test(version));
       assert.deepEqual(cacheEntries(CACHE_DIR, '@sinonjs'), [`commons@${version}`]);
+    });
+
+    it('install exact replaces a link at another version', async () => {
+      await installModule('resolve-once@0.6.21', NODE_MODULES, { cachePath: CACHE_DIR });
+      await installModule('resolve-once@1.0.0', NODE_MODULES, { cachePath: CACHE_DIR, exact: true });
+      assert.equal(JSON.parse(fs.readFileSync(path.join(NODE_MODULES, 'resolve-once', 'package.json'), 'utf8')).version, '1.0.0');
+    });
+
+    it('resolveSpecifier resolves a range to an exact version', async () => {
+      assert.equal(await resolveSpecifier('resolve-once@0.6.x'), 'resolve-once@0.6.21');
     });
 
     it('install unmatched range fails naming it', async () => {

@@ -68,8 +68,8 @@ export function overlayFor(detection: OverlayDetection): Overlay {
   }
   if (!detection.hasExecFileSync) {
     overlay.syncExec = (workerPath, data) => {
-      const payload = JSON.parse(data) as { installString: string; nodeModulesPath: string; cachePath?: string; workerModule?: string };
-      return _require('function-exec-sync')({ callbacks: true }, workerPath, payload.installString, payload.nodeModulesPath, { cachePath: payload.cachePath, workerModule: payload.workerModule }) as string | undefined;
+      const payload = JSON.parse(data) as { installString: string; nodeModulesPath: string; cachePath?: string; workerModule?: string; exact?: boolean };
+      return _require('function-exec-sync')({ callbacks: true }, workerPath, payload.installString, payload.nodeModulesPath, { cachePath: payload.cachePath, workerModule: payload.workerModule, exact: payload.exact }) as string | undefined;
     };
   }
   // The sync child is a fresh process on this same node: it needs every shim

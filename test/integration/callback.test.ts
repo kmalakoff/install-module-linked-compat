@@ -2,7 +2,7 @@
 import assert from 'assert';
 import fs from 'fs';
 import { safeRm } from 'fs-remove-compat';
-import installModule from 'install-module-linked-compat';
+import installModule, { resolveSpecifier } from 'install-module-linked-compat';
 import mkdirp from 'mkdirp-classic';
 import path from 'path';
 import Queue from 'queue-cb';
@@ -29,6 +29,25 @@ describe('install-module-linked-compat (callback)', () => {
         if (err) return done(err);
         assert.equal(JSON.parse(fs.readFileSync(path.join(NODE_MODULES, 'resolve-once', 'package.json'), 'utf8')).version, '0.6.21');
         assert.deepEqual(cacheEntries(CACHE_DIR), ['resolve-once@0.6.21']);
+        done();
+      });
+    });
+
+    it('install exact replaces a link at another version', (done) => {
+      installModule('resolve-once@0.6.21', NODE_MODULES, { cachePath: CACHE_DIR }, (err) => {
+        if (err) return done(err);
+        installModule('resolve-once@1.0.0', NODE_MODULES, { cachePath: CACHE_DIR, exact: true }, (err) => {
+          if (err) return done(err);
+          assert.equal(JSON.parse(fs.readFileSync(path.join(NODE_MODULES, 'resolve-once', 'package.json'), 'utf8')).version, '1.0.0');
+          done();
+        });
+      });
+    });
+
+    it('resolveSpecifier resolves a range to an exact version', (done) => {
+      resolveSpecifier('resolve-once@0.6.x', (err, specifier) => {
+        if (err) return done(err);
+        assert.equal(specifier, 'resolve-once@0.6.21');
         done();
       });
     });
